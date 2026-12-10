@@ -1,0 +1,22 @@
+name: web
+on:
+  push: { paths: ['web/**', '.github/workflows/web.yml'] }
+  pull_request: { paths: ['web/**'] }
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    env:
+      VITE_DEPOSIT_ADDRESS: '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm run audit
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
